@@ -1,7 +1,7 @@
 
 #______________________________________________________________________________
 # Simple Data Structures: infinity, Dict, Struct
-
+import math
 infinity = 1.0e400
 
 
@@ -355,6 +355,7 @@ def turn_left(orientation):
     return orientations[(orientations.index(orientation) + 1) % len(orientations)]
 
 
+
 def distance(xxx_todo_changeme, xxx_todo_changeme1):
     "The distance between two (x, y) points."
     (ax, ay) = xxx_todo_changeme
@@ -547,9 +548,8 @@ class FIFOQueue(Queue):
 # noinspection missing-constructor
 class PriorityQueue(Queue):
     """Pops item with lowest value first."""
-    def __init__(self, order, f):
+    def __init__(self, f):
         self.A = []
-        self.order = order
         self.f = f
 
     def append(self, item):

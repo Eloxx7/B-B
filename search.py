@@ -10,6 +10,7 @@ import random
 import sys
 
 
+
 # ______________________________________________________________________________
 
 
@@ -25,6 +26,8 @@ class Problem:
         other arguments."""
         self.initial = initial
         self.goal = goal
+        self.visited = 0
+        self.generated = 0
 
     def successor(self, state):
         """Given a state, return a sequence of (action, state) pairs reachable
@@ -97,15 +100,21 @@ def graph_search(problem, fringe):
     """Search through the successors of a problem to find a goal.
     The argument fringe should be an empty queue.
     If two paths reach a state, only use the best one. [Fig. 3.18]"""
+    problem.generated = 0
+    problem.visited = 0
     closed = {}
     fringe.append(Node(problem.initial))
+    problem.generated += 1
     while fringe:
         node = fringe.pop()
+        problem.visited += 1
         if problem.goal_test(node.state):
             return node
         if node.state not in closed:
             closed[node.state] = True
-            fringe.extend(node.expand(problem))
+            children = node.expand(problem)
+            problem.generated += len(children)
+            fringe.extend(children)
     return None
 
 
@@ -119,10 +128,17 @@ def depth_first_graph_search(problem):
     return graph_search(problem, Stack())
 
 def b_and_b_graph_search(problem):
+    """Search the lower cost nodes in the search tree first."""
+    return graph_search(problem, PriorityQueue(lambda node: node.path_cost))
 
-    return graph_search(problem, PriorityQueue(min, lambda node: node.path_cost))
+def bb_h_graph_search(problem):
+    """Search the deepest nodes in the search tree first."""
+    return graph_search(problem, PriorityQueue(lambda node: node.path_cost + problem.h(node)))
 
-
+def bb_h_overstimated_graph_search(problem):
+    """Search the deepest nodes in the search tree first."""
+    k = 2
+    return graph_search(problem, PriorityQueue(lambda node: node.path_cost + problem.h(node) * k))
 # _____________________________________________________________________________
 # The remainder of this file implements examples for the search algorithms.
 
